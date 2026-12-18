@@ -1,0 +1,24 @@
+{
+  "Users": [
+    {
+      "UserName": "intern",
+      "AttachedPolicies": ["ReadOnlyReports", "SelfServiceHelper"],
+      "InlinePolicies": []
+    },
+    {
+      "UserName": "developer",
+      "AttachedPolicies": ["DeveloperAccess"],
+      "InlinePolicies": []
+    },
+    {
+      "UserName": "viewer",
+      "AttachedPolicies": ["ReadOnlyReports"],
+      "InlinePolicies": []
+    },
+    {
+      "UserName": "admin",
+      "AttachedPolicies": ["AdministratorAccess"],
+      "InlinePolicies": []
+    }
+  ]
+}
