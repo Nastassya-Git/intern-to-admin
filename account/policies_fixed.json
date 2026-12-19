@@ -1,0 +1,56 @@
+{
+  "AdministratorAccess": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "*"
+        ],
+        "Resource": "*"
+      }
+    ]
+  },
+  "ReadOnlyReports": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "s3:GetObject",
+          "s3:ListBucket"
+        ],
+        "Resource": "*"
+      }
+    ]
+  },
+  "SelfServiceHelper": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "iam:ListUsers",
+          "iam:GetUser"
+        ],
+        "Resource": "*"
+      }
+    ]
+  },
+  "DeveloperAccess": {
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:InvokeFunction"
+        ],
+        "Resource": "*"
+      },
+      {
+        "Effect": "Allow",
+        "Action": [
+          "ec2:DescribeInstances"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+}

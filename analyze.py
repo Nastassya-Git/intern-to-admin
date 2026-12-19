@@ -50,12 +50,13 @@ def load(name):
 
 
 def allowed_actions(user, policies):
-    """Collect every action a user is allowed, from all their attached policies."""
-    actions = set()
+    """Return {action: policy that grants it} for everything a user is allowed."""
+    actions = {}
     for policy_name in user["AttachedPolicies"]:
         for statement in policies.get(policy_name, {}).get("Statement", []):
             if statement.get("Effect") == "Allow":
-                actions.update(statement.get("Action", []))
+                for action in statement.get("Action", []):
+                    actions.setdefault(action, policy_name)
     return actions
 
 
@@ -71,13 +72,15 @@ def find_paths(user, policies):
     found = []
     for technique in TECHNIQUES:
         if all(need in actions for need in technique["needs"]):
-            found.append(technique)
+            # note which policy grants each dangerous permission, so the fix is clear
+            sources = sorted({actions[need] for need in technique["needs"]})
+            found.append({**technique, "from_policies": sources})
     return found
 
 
-def analyze():
+def analyze(policies_file="policies.json"):
     users = load("users.json")["Users"]
-    policies = load("policies.json")
+    policies = load(policies_file)
     results = []
     for user in users:
         results.append((user["UserName"], has_admin(allowed_actions(user, policies)),
@@ -86,9 +89,11 @@ def analyze():
 
 
 if __name__ == "__main__":
-    print("\nChecking who can become admin:\n")
+    import sys
+    policies_file = sys.argv[1] if len(sys.argv) > 1 else "policies.json"
+    print(f"\nChecking who can become admin (using {policies_file}):\n")
     risky = 0
-    for name, is_admin, paths in analyze():
+    for name, is_admin, paths in analyze(policies_file):
         if is_admin:
             print(f"  {name:12} already admin")
         elif paths:
@@ -97,6 +102,7 @@ if __name__ == "__main__":
             for technique in paths:
                 print(f"               via: {technique['name']}")
                 print(f"                    {technique['path']}")
+                print(f"                    danger comes from policy: {', '.join(technique['from_policies'])}")
         else:
             print(f"  {name:12} safe")
     print(f"\n{risky} non-admin user(s) can reach admin\n")
